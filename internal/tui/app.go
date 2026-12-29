@@ -972,9 +972,9 @@ func (a App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// to the main handler so data updates aren't swallowed.
 	}
 
-	// Handle full-screen log search mode: keys go directly to log view,
+	// Handle full-screen log search/visual mode: keys go directly to log view,
 	// skip app-level handlers (quit, tab switching, etc.)
-	if _, isKey := msg.(tea.KeyMsg); isKey && a.logFullScreen && a.logView.IsSearching() {
+	if _, isKey := msg.(tea.KeyMsg); isKey && a.logFullScreen && (a.logView.IsSearching() || a.logView.IsVisual()) {
 		var cmd tea.Cmd
 		a.logView, cmd = a.logView.Update(msg)
 		cmds = append(cmds, cmd)
@@ -2224,14 +2224,17 @@ func (a App) contextHints() string {
 			if a.logView.IsSearching() {
 				return "enter:confirm  esc:cancel"
 			}
+			if a.logView.IsVisual() {
+				return "j/k:extend  PgUp/PgDn:page  g/G:top/bot  y:copy  esc:cancel"
+			}
 			attemptHint := ""
 			if run := a.detailsView.Run(); run != nil && run.RunAttempt > 1 {
 				attemptHint = "  a:attempt"
 			}
 			if a.tailingJobID > 0 {
-				return "[LIVE]  /:search  n/N:match  j/k:scroll  PgUp/PgDn:page  g/G:top/bot" + attemptHint + "  esc:back"
+				return "[LIVE]  /:search  n/N:match  w:wrap  j/k:cursor  PgUp/PgDn:page  g/G:top/bot  Y:copy" + attemptHint + "  esc:back"
 			}
-			return "/:search  n/N:match  j/k:scroll  PgUp/PgDn:page  g/G:top/bot" + attemptHint + "  esc:back"
+			return "/:search  n/N:match  w:wrap  j/k:cursor  PgUp/PgDn:page  g/G:top/bot  v:visual  Y:copy" + attemptHint + "  esc:back"
 		}
 		if a.infoFullScreen {
 			return "j/k:scroll  PgUp/PgDn:page  esc:back"
@@ -2369,6 +2372,10 @@ func (a App) renderHelp() string {
 	right.WriteString(bold.Render("  Log Viewer") + "\n\n")
 	right.WriteString(row("/", "Search in log"))
 	right.WriteString(row("n / N", "Next / prev match"))
+	right.WriteString(row("v", "Visual select (logs only)"))
+	right.WriteString(row("y", "Copy selection"))
+	right.WriteString(row("Y", "Copy whole log"))
+	right.WriteString(row("w", "Toggle word wrap"))
 	right.WriteString(row("g / G", "Go to top / bottom"))
 	right.WriteString(row("PgUp/PgDn", "Page up / down"))
 	right.WriteString(row("a", "Cycle attempt"))

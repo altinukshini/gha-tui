@@ -16,6 +16,7 @@ Built with [Bubble Tea](https://github.com/charmbracelet/bubbletea) and [Lipglos
 - **Run info view** — full metadata overlay with real-time refresh for in-progress runs
 - **Job info view** — per-job overlay with steps, durations, runner, and failed/running step highlights
 - **Word wrap** — log viewer wraps long lines to fit the terminal; toggle with `w`
+- **Cursor & visual mode copy** — a persistent cursor line highlights where you are in the log; press `v` to enter visual mode. Copy raw lines with `y`, or copy the whole log with `Y`
 - **Log availability indicator** — jobs with downloaded logs show a `[log]` tag in the jobs pane
 - **Full-text log search** — regex support, case sensitivity, job filtering, context lines
 - **In-log search** — find patterns within a single job log with match navigation
@@ -187,14 +188,17 @@ Press `?` anytime for a scrollable two-column cheat sheet (navigation, runs, log
 
 | Key | Action |
 |-----|--------|
-| `j` / `k` | Scroll line by line |
-| `g` / `G` | Jump to top / bottom |
-| `PgUp` / `PgDn` | Page scroll |
-| `/` | Search within log |
-| `n` / `N` | Next / previous match |
+| `j` / `k` | Move cursor line (scrolls when it reaches the edge) |
+| `g` / `G` | Jump cursor to top / bottom |
+| `PgUp` / `PgDn` | Move cursor by a page |
+| `/` | Search within log (moves cursor to match) |
+| `n` / `N` | Next / previous match (moves cursor) |
+| `v` | Linewise visual select mode anchored at the cursor (completed logs only) |
+| `y` | Copy selected raw lines (in visual mode) |
+| `Y` | Copy whole raw log |
 | `w` | Toggle word wrap |
 | `a` | Cycle attempt (multi-attempt runs) |
-| `Esc` | Close log view |
+| `Esc` | Cancel selection / close log view |
 
 ### Info View
 
